@@ -107,7 +107,7 @@ class Controller {
         // get the pattern
         const letters = this.#patternText.value.toLowerCase().split("");
         const numbers = letters.map(elem => parseInt(elem, 36)).filter(elem => !isNaN(elem));
-        const points = this.#createPoints(numbers, count, constant, delta);
+        const points = this.#generatePoints(numbers, count, constant, delta);
 
         // get drawing context
         const context = this.#boardCanvas.getContext("2d");
@@ -122,8 +122,8 @@ class Controller {
         context.stroke();
     }
 
-    // create points
-    #createPoints(numbers, count, constant, angle) {
+    // generate points
+    #generatePoints(numbers, count, constant, angle) {
         const delta = Math.PI * 2 * angle / 360;
         let index = 0;
         let radius = 0;

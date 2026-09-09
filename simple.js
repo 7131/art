@@ -24,7 +24,7 @@ class Controller {
         // get the pattern
         const letters = this.#patternText.value.toLowerCase().split("");
         const numbers = letters.map(elem => parseInt(elem, 36)).filter(elem => !isNaN(elem));
-        const points = this.#createPoints(numbers);
+        const points = this.#generatePoints(numbers);
 
         // get drawing context
         const context = this.#boardCanvas.getContext("2d");
@@ -39,8 +39,8 @@ class Controller {
         context.stroke();
     }
 
-    // create points
-    #createPoints(numbers) {
+    // generate points
+    #generatePoints(numbers) {
         const count = 200;
         const delta = Math.PI * 2 / 36;
         let index = 0;

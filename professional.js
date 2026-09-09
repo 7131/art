@@ -64,26 +64,26 @@ class Point {
 
 }
 
-// Point creator class
-class PointCreator {
+// Point generator class
+class PointGenerator {
 
     // constructor
     constructor(method) {
         switch (method) {
             case "spectral":
-                this.create = this.#createSpectral;
+                this.generate = this.#generateSpectral;
                 break;
             case "screw":
-                this.create = this.#createScrew;
+                this.generate = this.#generateScrew;
                 break;
             default:
-                this.create = this.#createSpiral;
+                this.generate = this.#generateSpiral;
                 break;
         }
     }
 
-    // create spectral coordinates
-    #createSpectral(numbers, count, constant, angle) {
+    // generate spectral coordinates
+    #generateSpectral(numbers, count, constant, angle) {
         const delta = angle;
         let index = 0;
 
@@ -98,8 +98,8 @@ class PointCreator {
         return points;
     }
 
-    // create screw projective coordinates
-    #createScrew(numbers, count, constant, angle) {
+    // generate screw projective coordinates
+    #generateScrew(numbers, count, constant, angle) {
         const delta = Math.PI * 2 * angle / 360;
         let index = 0;
         let px = 0;
@@ -118,8 +118,8 @@ class PointCreator {
         return points;
     }
 
-    // create spiral coordinates
-    #createSpiral(numbers, count, constant, angle) {
+    // generate spiral coordinates
+    #generateSpiral(numbers, count, constant, angle) {
         const delta = Math.PI * 2 * angle / 360;
         let index = 0;
         let radius = 0;
@@ -352,12 +352,12 @@ class Controller {
 
         // formulas for drawing
         const radio = this.#methodRadios.find(elem => elem.checked);
-        const creator = new PointCreator(radio.value);
+        const generator = new PointGenerator(radio.value);
 
         // get the pattern
         const letters = this.#patternText.value.toLowerCase().split("");
         const numbers = letters.map(elem => parseInt(elem, 36)).filter(elem => !isNaN(elem));
-        const points = creator.create(numbers, count, constant, delta);
+        const points = generator.generate(numbers, count, constant, delta);
 
         // get drawing context
         const context = this.#boardCanvas.getContext("2d");
