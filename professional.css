@@ -104,6 +104,7 @@ table td.coordinate {
 canvas {
     border: 1px solid gray;
     cursor: move;
+    touch-action: none;
 }
 
 @media (orientation: landscape) {

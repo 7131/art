@@ -158,8 +158,7 @@ class Controller {
     #boardCanvas;
     #centerLabel;
     #methodRadios;
-    #mouse = new Point(0, 0);
-    #center = new Point(0, 0);
+    #point = new Point(0, 0);
 
     // constructor
     constructor() {
@@ -203,9 +202,9 @@ class Controller {
         this.#methodRadios.forEach(elem => elem.addEventListener("change", this.#drawCanvas.bind(this)));
 
         // drag events
-        this.#boardCanvas.addEventListener("mousedown", this.#beginMouseDrag.bind(this));
-        this.#boardCanvas.addEventListener("mousemove", this.#doMouseDrag.bind(this));
-        this.#boardCanvas.addEventListener("touchstart", this.#beginTouchDrag.bind(this));
+        this.#boardCanvas.addEventListener("pointerdown", this.#beginPointerDrag.bind(this));
+        this.#boardCanvas.addEventListener("pointermove", this.#doPointerDrag.bind(this));
+        this.#boardCanvas.addEventListener("touchstart", this.#beginTouchDrag.bind(this), { "passive": false });
         this.#boardCanvas.addEventListener("touchmove", this.#doTouchDrag.bind(this), { "passive": false });
 
         // initial drawing
@@ -277,66 +276,53 @@ class Controller {
         this.#draw();
     }
 
-    // start dragging with mouse
-    #beginMouseDrag(e) {
-        this.#mouse.x = e.pageX;
-        this.#mouse.y = e.pageY;
-        this.#center = Point.fromString(this.#centerLabel.textContent);
-    }
-
-    // drag processing with mouse
-    #doMouseDrag(e) {
-        // whether left click
-        if ((e.buttons & 0x0001) == 0) {
+    // start dragging with pointer
+    #beginPointerDrag(e) {
+        if (e.pointerType == "touch" || (e.buttons & 0x0001) == 0) {
             return;
         }
+        this.#point.x = e.clientX;
+        this.#point.y = e.clientY;
+    }
 
-        // coordinate calculation
-        const dx = Math.round(e.pageX - this.#mouse.x);
-        const dy = Math.round(this.#mouse.y - e.pageY);
-        const center = new Point(this.#center.x + dx, this.#center.y + dy);
-
-        // draw
-        this.#centerLabel.textContent = center.toString();
-        this.#draw();
+    // drag processing with pointer
+    #doPointerDrag(e) {
+        if (e.pointerType == "touch" || (e.buttons & 0x0001) == 0) {
+            return;
+        }
+        this.#move(e.clientX, e.clientY);
     }
 
     // start dragging by touch
     #beginTouchDrag(e) {
-        // whether touched with two fingers
         if (e.touches.length != 2) {
             return;
         }
-
-        // coordinate calculation
-        this.#mouse.x = e.touches[0].pageX;
-        this.#mouse.y = e.touches[0].pageY;
-        this.#center = Point.fromString(this.#centerLabel.textContent);
+        e.preventDefault();
+        this.#point.x = e.touches[0].clientX;
+        this.#point.y = e.touches[0].clientY;
     }
 
     // drag processing by touch
     #doTouchDrag(e) {
-        // whether touched with two fingers
-        if (e.targetTouches.length != 2) {
-            return;
-        }
-        const first = e.targetTouches[0];
-        const second = e.targetTouches[1];
-        if (first.offsetX < 0 || this.#boardCanvas.width < first.offsetX || first.offsetY < 0 || this.#boardCanvas.height < first.offsetY) {
-            return;
-        }
-        if (second.offsetX < 0 || this.#boardCanvas.width < second.offsetX || second.offsetY < 0 || this.#boardCanvas.height < second.offsetY) {
+        if (e.touches.length != 2) {
             return;
         }
         e.preventDefault();
+        this.#move(e.touches[0].clientX, e.touches[0].clientY);
+    }
 
-        // coordinate calculation
-        const dx = Math.round(e.touches[0].pageX - this.#mouse.x);
-        const dy = Math.round(this.#mouse.y - e.touches[0].pageY);
-        const center = new Point(this.#center.x + dx, this.#center.y + dy);
+    // move to the current position
+    #move(x, y) {
+        const dx = Math.round(x - this.#point.x);
+        const dy = Math.round(y - this.#point.y);
+        const before = Point.fromString(this.#centerLabel.textContent);
+        const after = new Point(before.x + dx, before.y - dy);
+        this.#point.x = x;
+        this.#point.y = y;
 
         // draw
-        this.#centerLabel.textContent = center.toString();
+        this.#centerLabel.textContent = after.toString();
         this.#draw();
     }
 
